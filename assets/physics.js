@@ -8,40 +8,52 @@ class Vector2 {
         return Math.atan(this.y / this.x);
     }
 
-    addThis(vector) {
+    add(vector) {
         this.x += vector.x;
         this.y += vector.y;
     }
 
-    subtractThis(vector) {
+    subtract(vector) {
         this.x -= vector.x;
         this.y -= vector.y;
     }
 
-    static subtract(a, b) {
+    static addVectors(a, b) {
+        return Vector2(a.x + b.x, a.y + b.y);
+    }
+
+    static subtractVectors(a, b) {
         return Vector2(a.x - b.x, a.y - b.y);
     }
-}
 
-function rotateVector(vector, angle) {
-    var x = vector.x * Math.cos(angle) - vector.y * Math.sin(angle);
-    var y = vector.x * Math.sin(angle) + vector.y * Math.cos(angle);
-    return Vector2(x, y);
+    rotated(angle) {
+        var newX = this.x * Math.cos(angle) - this.y * Math.sin(angle);
+        var newY = this.x * Math.sin(angle) + this.y * Math.cos(angle);
+        return Vector2(newX, newY);
+    }
+
+    scaled(scaleFactor) {
+        return(Vector2(this.x * scaleFactor, this.y * scaleFactor));
+    }
 }
 
 class Rect {
-    constructor(topleft, topright, bottomleft, bottomright) {
-        this.topleft = topleft;
-        this.topright = topright;
-        this.bottomleft = bottomleft;
-        this.bottomright = bottomright;
+    constructor(topLeft, topRight, bottomLeft, bottomRight) {
+        this.topLeft = topLeft;
+        this.topRight = topRight;
+        this.bottomLeft = bottomLeft;
+        this.bottomRight = bottomRight;
     }
 
     moveRect(vector) {
-        this.topleft.addThis(vector);
-        this.topright.addThis(vector);
-        this.bottomleft.addThis(vector);
-        this.bottomright.addThis(vector);
+        this.topLeft.addThis(vector);
+        this.topRight.addThis(vector);
+        this.bottomLeft.addThis(vector);
+        this.bottomRight.addThis(vector);
+    }
+
+    get cornersAsArray() {
+        return [this.topLeft, this.topRight, this.bottomLeft, this.bottomRight];
     }
 }
 
@@ -50,18 +62,25 @@ class PhysicsObject {
         this.hitbox = hitbox;
         this.velocity = velocity;
         this.rotVelocity = rotVelocity;
+        this.center = Vector2.addVectors(hitbox.topLeft, hitbox.bottomRight).scaled(0.5);
     }
 }
 
 function PointInRect(point, rect) {
-    var bottomEdge = Vector2.subtract(rect.bottomright, rect.bottomleft);
-    var angle = bottomEdge.angle;
-    var newPoint = rotateVector(point, angle);
-    var newTopLeft = rotateVector(rect.topleft, angle);
-    var newBottomRight = rotateVector(rect.bottomRight, angle);
-    return newPoint.x > newTopLeft.x && newPoint.x < newBottomRight.x && newPoint.y < newTopLeft.y && newPoint.y > newBottomRight.y
+    let bottomEdge = Vector2.subtractVectors(rect.bottomRight, rect.bottomLeft);
+    let angle = bottomEdge.angle;
+    let newPoint = point.rotated(angle);
+    let newtopLeft = rect.topLeft.rotated(angle);
+    let newbottomRight = rect.bottomRight.rotated(angle);
+    return newPoint.x > newtopLeft.x && newPoint.x < newbottomRight.x && newPoint.y < newtopLeft.y && newPoint.y > newbottomRight.y
 }
 
-function RectToRectCollision(rect1, rect2) {
-
+function ObjectCollision(obj1, obj2) {
+    obj1Corners = obj1.hitbox.cornersAsArray();
+    obj2Corners = obj2.hitbox.cornersAsArray();
+    let hitLocation;
+    let point;
+    for (let i = 0; i < obj1corners.length; i++)
+        point = obj1Corners[i];
+        if (PointInRect(point, obj2.hitbox)) hitLocation = point;
 }
