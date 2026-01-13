@@ -7,10 +7,20 @@ class Vector2 {
     get angle() {
         return Math.atan(this.y / this.x);
     }
-}
 
-function subtractVectors(a, b) {
-    return Vector2(a.x - b.x, a.y - b.y);
+    addThis(vector) {
+        this.x += vector.x;
+        this.y += vector.y;
+    }
+
+    subtractThis(vector) {
+        this.x -= vector.x;
+        this.y -= vector.y;
+    }
+
+    static subtract(a, b) {
+        return Vector2(a.x - b.x, a.y - b.y);
+    }
 }
 
 function rotateVector(vector, angle) {
@@ -26,10 +36,25 @@ class Rect {
         this.bottomleft = bottomleft;
         this.bottomright = bottomright;
     }
+
+    moveRect(vector) {
+        this.topleft.addThis(vector);
+        this.topright.addThis(vector);
+        this.bottomleft.addThis(vector);
+        this.bottomright.addThis(vector);
+    }
+}
+
+class PhysicsObject {
+    constructor(hitbox, velocity, rotVelocity) {
+        this.hitbox = hitbox;
+        this.velocity = velocity;
+        this.rotVelocity = rotVelocity;
+    }
 }
 
 function PointInRect(point, rect) {
-    var bottomEdge = subtractVectors(rect.bottomright, rect.bottomleft);
+    var bottomEdge = Vector2.subtract(rect.bottomright, rect.bottomleft);
     var angle = bottomEdge.angle;
     var newPoint = rotateVector(point, angle);
     var newTopLeft = rotateVector(rect.topleft, angle);
