@@ -76,11 +76,32 @@ function PointInRect(point, rect) {
 }
 
 function ObjectCollision(obj1, obj2) {
-    obj1Corners = obj1.hitbox.cornersAsArray();
-    obj2Corners = obj2.hitbox.cornersAsArray();
+    let obj1Corners = obj1.hitbox.cornersAsArray();
+    let obj2Corners = obj2.hitbox.cornersAsArray();
     let hitLocation;
     let point;
-    for (let i = 0; i < obj1corners.length; i++)
+    let cornerObj;
+    let edgeObj;
+    let pointFound = false;
+    for (let i = 0; i < obj1Corners.length && !pointFound; i++) {
         point = obj1Corners[i];
-        if (PointInRect(point, obj2.hitbox)) hitLocation = point;
+        if (PointInRect(point, obj2.hitbox)) {
+            hitLocation = point;
+            cornerObj = obj1;
+            edgeObj = obj2;
+            pointFound = true;
+        }
+    }
+    
+    for (i = 0; i < obj2Corners.length && !pointFound; i++) {
+        point = obj2Corners[i];
+        if (PointInRect(point, obj1.hitbox)) {
+            hitLocation = point;
+            cornerObj = obj2;
+            edgeObj = obj1;
+            pointFound = true;
+        }
+    }
+
+    if (!pointFound) return null;
 }
