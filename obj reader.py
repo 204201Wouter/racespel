@@ -10,7 +10,7 @@ faces = []
 
 # ---------------- LOAD OBJ ---------------- #
 
-with open("auto.obj", "r") as f:
+with open("track.obj", "r") as f:
     for line in f:
         line = line.strip()
         if not line or line.startswith("#"):

@@ -65,7 +65,7 @@ if (e.code in keys) {
 //  const vertices = []
 
 
-vertices = [...autoVertices, ...groundVertices];
+vertices = [...autoVertices, ...groundVertices, ...trackVertices];
 
 
 
@@ -99,7 +99,13 @@ const grassTexture = gl.createTexture();
 newTexture(grassTexture, 'grass.png');
 
 const carTexture = gl.createTexture();
-newTexture(carTexture, 'texture.png');
+newTexture(carTexture, 'carTexture.png');
+
+
+const roadTexture = gl.createTexture();
+newTexture(roadTexture, 'asfalt.png');
+
+
 
 
 /*
@@ -153,7 +159,8 @@ const vertCode =
 'uniform mat4 model;'+
 'uniform vec3 oColor;'+        
 'void main() {' +
-    ' vColor = oColor* (dot(aNormal, vec3(0.2143,0.5,0.2857))*0.5+0.5);'+
+    ' vColor = oColor* (dot(normalize(mat3(model) * aNormal), normalize(vec3(1.0,0.5,0.0)))*0.5+0.5);'+
+   // ' vColor = oColor* (dot(aNormal, normalize(vec3(1.0,0.5,0.0)))*0.5+0.5);'+
     ' vTexture = aTexture;'+
     ' gl_Position = projection*view*model*vec4(coordinates, 1.0);' +
 '}';
@@ -254,9 +261,9 @@ gl.enableVertexAttribArray(textureLoc);
 
 
 // maak matrixen
-let maxRender = 500;
+let maxRender = 5000;
 let minRender = 1;
-let ang = Math.tan((40*0.5)*Math.PI/180);
+let ang = Math.tan((2*40*0.5)*Math.PI/180);
 let projMatrix = [0.5/ang, 0 , 0, 0,
                 0, 0.5*(canvas.width/canvas.height)/ang, 0, 0,
                 0, 0, -(maxRender+minRender)/(maxRender-minRender), -1,
@@ -271,7 +278,7 @@ let modelMatrix = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
 
 // variabelen
 
-let cameraPos = [0, 10, 15];
+let cameraPos = [0, 20, 15];
 let front = [0, 0, -1]     
 let xAngle = 0;             
 let yAngle = Math.PI;
