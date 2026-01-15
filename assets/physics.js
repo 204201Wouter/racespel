@@ -35,6 +35,14 @@ class Vector2 {
     scaled(scaleFactor) {
         return(Vector2(this.x * scaleFactor, this.y * scaleFactor));
     }
+
+    static distance(a, b) {
+        return Math.sqrt((a.x - b.x)**2, (a.y - b.y)**2);
+    }
+
+    static relativeDistance(a, b) {
+        return (a.x - b.x)**2, (a.y - b.y)**2;
+    }
 }
 
 class Rect {
@@ -104,4 +112,15 @@ function ObjectCollision(obj1, obj2) {
     }
 
     if (!pointFound) return null;
+
+    let closestCorner;
+    let minDistance;
+    let edgeObjCorners = edgeObj.cornersAsArray();
+    for (i = 0; i < edgeObjCorners.length; i++) {
+        point = edgeObjCorners[i];
+        if (Vector2.relativeDistance(point, hitLocation) < minDistance) {
+            minDistance = Vector2.relativeDistance(point, hitLocation);
+            closestCorner = point;
+        }
+    }
 }
